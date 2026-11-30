@@ -386,7 +386,7 @@
     echo "CONCERT_HUB_NAMESPACE: $CONCERT_HUB_NAMESPACE"
     export DAL_URL="https://$TURBO_URL"
     export DAL_USER="administrator"
-    export DAL_PASSWORD={{ global_config.global_password }}
+    export DAL_PASSWORD='{{ global_config.global_password }}'
     export APIKEY=$(kubectl -n "${CONCERT_HUB_NAMESPACE}" \
       get secret itom-secrets \
       -o jsonpath="{.data.BACKEND_APIKEY}" | base64 -d)
@@ -401,9 +401,10 @@
     echo "APIKEY:             $APIKEY"
 
 
-    JSON_BODY="{\"group_id\":\"0000-0000-0000-0000-default\",\"account_id\":\"0000-0000-0000-0000\",\"dal_endpoint\":\"${DAL_URL}\",\"dal_user\":\"${DAL_USER}\",\"dal_password\":\"${DAL_PASSWORD}\"}"
+    # JSON_BODY="{\"group_id\":\"0000-0000-0000-0000-default\",\"account_id\":\"0000-0000-0000-0000\",\"dal_endpoint\":\"${DAL_URL}\",\"dal_user\":\"${DAL_USER}\",\"dal_password\":\"${DAL_PASSWORD}\"}"
+    JSON_BODY="{\"group_id\":\"0000-0000-0000-0000-default\",\"account_id\":\"0000-0000-0000-0000\",\"turbolite_endpoint\":\"${DAL_URL}\",\"turbolite_user\":\"${DAL_USER}\",\"turbolite_password\":\"${DAL_PASSWORD}\"}"
 
-    kubectl -n "${namespace}" exec deployment/ibm-itom-data-model-backend -- \
+    kubectl -n "${CONCERT_HUB_NAMESPACE}" exec deployment/ibm-itom-data-model-backend -- \
     bash -c "curl -k -X POST https://localhost:7531/api/v1/registerGroupWithTurboLite \
       -H \"x-api-key: ${APIKEY}\" \
       -H \"Content-Type: application/json\" \

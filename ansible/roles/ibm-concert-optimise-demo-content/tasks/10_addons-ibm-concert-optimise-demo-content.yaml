@@ -201,6 +201,27 @@
 
 
 
+- name: 🚀 CONCERT OPTIMISE - Create _ibm_platformcore_internal_user External User
+  shell: |
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    echo " 📥 Create Administrator"
+    result=$(curl -XPOST -s -k "https://{{TURBO_URL}}/api/v3/users" -b /tmp/cookies  -H 'Content-Type: application/json;' -H 'accept: application/json' -d ' {"displayName":"_ibm_platformcore_internal_user","loginProvider":"LDAP","roles":[{"name":"OBSERVER"}],"type":"DedicatedCustomer","username":"_ibm_platformcore_internal_user"}')
+    echo $result
+    echo ""
+    echo ""
+  ignore_errors: true
+  register: output
+  args:
+    executable: /bin/bash
+  when: current_feature.create_user|bool == true
+- name: 🟣  OUTPUT
+  debug:
+    var: output.stdout_lines
+    verbosity: 1
+  when: current_feature.create_user|bool == true
+
+
+
 # --------------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------------
 # CREATE GROUPS
