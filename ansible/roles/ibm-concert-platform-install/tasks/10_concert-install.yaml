@@ -471,19 +471,19 @@
 
 
 
-    echo ""
-    echo "------------------------------------------------------------------------------------------------------------------------------"
-    echo " ✅ Register Turbo with Platform"
-    echo "------------------------------------------------------------------------------------------------------------------------------"
-    # Concert Observe: instana
-    # Concert Optimize: turbonomic
-    # Concert Protect and Concert Resilience: concert
-    # Workflows: workflows
-    # Data Apps: dataapps
+    # echo ""
+    # echo "------------------------------------------------------------------------------------------------------------------------------"
+    # echo " ✅ Register Turbo with Platform"
+    # echo "------------------------------------------------------------------------------------------------------------------------------"
+    # # Concert Observe: instana
+    # # Concert Optimize: turbonomic
+    # # Concert Protect and Concert Resilience: concert
+    # # Workflows: workflows
+    # # Data Apps: dataapps
 
-    # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- ls -al /tmp/ibm-concert/concert-hub/bin/
-    # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
-      kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- ls -al /tmp/ibm-concert/concert-hub/bin/
+    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+    #   kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
 
 
     echo ""
