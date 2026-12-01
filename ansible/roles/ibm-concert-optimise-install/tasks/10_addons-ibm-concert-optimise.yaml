@@ -51,23 +51,13 @@
 
 - name: 🚀 CONCERT OPTIMISE - Create Concert Optimise scc
   shell: |
-    oc delete clusterrolebinding ibm-concert-optimise-admin1 --ignore-not-found
-    oc delete clusterrolebinding ibm-concert-optimise-admin2 --ignore-not-found
-    oc delete clusterrolebinding ibm-concert-optimise-admin3 --ignore-not-found
-    oc adm policy add-scc-to-group anyuid system:serviceaccounts:ibm-concert-optimise
-    oc create clusterrolebinding ibm-concert-optimise-admin1 --clusterrole=cluster-admin --serviceaccount=ibm-concert-optimise:t8c-operator
-    oc create clusterrolebinding ibm-concert-optimise-admin2 --clusterrole=cluster-admin --serviceaccount=ibm-concert-optimise:turbo-user
-    oc create clusterrolebinding ibm-concert-optimise-admin3 --clusterrole=cluster-admin --serviceaccount=ibm-concert-optimise:default
     oc adm policy add-scc-to-group privileged system:serviceaccounts:ibm-concert-optimise
+    kubectl create -n ibm-concert-optimise -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/service_account.yaml
+    kubectl create -n ibm-concert-optimise -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/role.yaml
+    kubectl create -n ibm-concert-optimise -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/role_binding.yaml
   ignore_errors: true
   register: demo_robot_shop
         
-- name: 🚀 CONCERT OPTIMISE - Delete ClusterRoleBinding turbo-all-binding in case of ROKS
-  shell: |
-    oc delete clusterrolebinding turbo-all-binding -n ibm-concert-optimise --ignore-not-found
-  ignore_errors: true
-
-
 
 
 - name: 👩‍💻 CONCERT OPTIMISE - Get FS Group from Namespace
@@ -168,20 +158,12 @@
 
 
 
-- name: 🚀 CONCERT OPTIMISE - Create Concert Optimise Operator Group
-  kubernetes.core.k8s:
-    state: present
-    namespace: ibm-concert-optimise
-    src: ./templates/ibm-concert-optimise/turbo-operatorgroup.yaml
-  
-
-
-- name: 🚀 CONCERT OPTIMISE - Create Concert Optimise Subscription
-  kubernetes.core.k8s:
-    state: present
-    namespace: ibm-concert-optimise
-    src: ./templates/ibm-concert-optimise/turbo-subscription.yaml
-  
+- name: 🚀 CONCERT OPTIMISE - Create Concert Optimise CRD
+  shell: |
+    kubectl create -n ibm-concert-optimise -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/crds/charts_v1_xl_crd.yaml
+  ignore_errors: true
+  args:
+    executable: /bin/bash
 
 
 
@@ -191,6 +173,8 @@
   until: kubectl_get_pods.stdout == "1"
   retries: 500
   delay: 15
+
+
 
 
 - name: 📣 OCP CONSOLE - Create Openshift NOTIFICATION

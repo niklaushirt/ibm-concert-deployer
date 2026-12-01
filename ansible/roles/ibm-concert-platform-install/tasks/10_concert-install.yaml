@@ -148,10 +148,7 @@
 
 - name:   🚀 IBM Concert - Prepare Installation
   shell: |
-  
-
     export INSTALL_DIR=/tmp/ibm-concert
-
 
     export OCP_URL=$(oc get Infrastructure cluster -o jsonpath={.status.apiServerURL})
     echo "OCP_URL: $OCP_URL"
@@ -270,7 +267,7 @@
     echo "------------------------------------------------------------------------------------------------------------------------------"
 
   register: output_string
-  ignore_errors: true
+  ignore_errors: false
   args:
     executable: /bin/bash
 
