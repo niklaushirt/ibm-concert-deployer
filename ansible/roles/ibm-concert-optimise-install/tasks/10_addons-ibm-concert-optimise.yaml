@@ -119,29 +119,29 @@
 
 
  
-- name: 👩‍💻 CONCERT OPTIMISE - Install Ping
-  shell: |
-        apt update
-        apt-get install -y iputils-ping
-  ignore_errors: true
-  args:
-    executable: /bin/bash
-  register: HOST_IP
+# - name: 👩‍💻 CONCERT OPTIMISE - Install Ping
+#   shell: |
+#         apt update
+#         apt-get install -y iputils-ping
+#   ignore_errors: true
+#   args:
+#     executable: /bin/bash
+#   register: HOST_IP
 
 
 
-- name: 👩‍💻 CONCERT OPTIMISE - Get External Cluster IP
-  shell: |
-        CONSOLE_PATH=$(oc get route -n openshift-console console -o jsonpath={.spec.host})
-        EXT_IP=$(ping $CONSOLE_PATH -c 1 -q | grep -m1 "("| awk '{print $3}' | sed "s/[(]//" | sed "s/[)]//" | sed "s/[:]//")
+# - name: 👩‍💻 CONCERT OPTIMISE - Get External Cluster IP
+#   shell: |
+#         CONSOLE_PATH=$(oc get route -n openshift-console console -o jsonpath={.spec.host})
+#         EXT_IP=$(ping $CONSOLE_PATH -c 1 -q | grep -m1 "("| awk '{print $3}' | sed "s/[(]//" | sed "s/[)]//" | sed "s/[:]//")
 
-        echo ${EXT_IP}
-  ignore_errors: true
-  register: HOST_IP
+#         echo ${EXT_IP}
+#   ignore_errors: true
+#   register: HOST_IP
 
 
-- name: 👩‍💻 CONCERT OPTIMISE - Set External Cluster IP {{ HOST_IP.stdout }} 
-  set_fact: HOST_IP={{ HOST_IP.stdout }} 
+# - name: 👩‍💻 CONCERT OPTIMISE - Set External Cluster IP {{ HOST_IP.stdout }} 
+#   set_fact: HOST_IP={{ HOST_IP.stdout }} 
 
 
 
@@ -175,6 +175,13 @@
   delay: 15
 
 
+- name: 🚀 CONCERT OPTIMISE - Create Concert Optimise Operator
+  shell: |
+    kubectl create -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/operator.yaml
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+
 
 
 - name: 📣 OCP CONSOLE - Create Openshift NOTIFICATION
@@ -194,6 +201,9 @@
   args:
     executable: /bin/bash
   when: (global_config.create_ocp_notifications | default(true))|bool == true  
+
+
+
 
 
 
