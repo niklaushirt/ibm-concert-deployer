@@ -164,8 +164,7 @@
       
       export LLM_API_KEY={{ current_feature.vllm_password | default(false) }}
 
-      export VLLM_STRING="ENABLE_AI=true
-      LLM_PROVIDER=vllm
+      export VLLM_STRING="LLM_PROVIDER=vllm
       LLM_MODEL={{ current_feature.vllm_url | default('ibm-granite/granite-4.1-30b') }}
       EMBED_MODEL={{ current_feature.vllm_llm_model | default('Ibm/granite-embedding-278m-multilingual') }}
       LLM_BASE_URL={{ current_feature.vllm_embed_model | default('CHANGEME') }}"
@@ -203,8 +202,7 @@
       
       export LLM_API_KEY={{ current_feature.vllm_password | default(false) }}
 
-      export VLLM_STRING="ENABLE_AI=true
-      LLM_PROVIDER=vllm
+      export VLLM_STRING="LLM_PROVIDER=vllm
       LLM_MODEL={{ current_feature.vllm_url | default('ibm-granite/granite-4.1-30b') }}
       EMBED_MODEL={{ current_feature.vllm_llm_model | default('Ibm/granite-embedding-278m-multilingual') }}
       LLM_BASE_URL={{ current_feature.vllm_embed_model | default('CHANGEME') }}"
