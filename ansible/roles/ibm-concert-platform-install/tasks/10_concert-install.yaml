@@ -161,6 +161,23 @@
     echo ${WORKFLOWS_INSTANCE_ADDRESS}
 
 
+    VLLM_ENABLED={{ current_feature.enable_vllm | default(false) }}
+
+    if [ "${VLLM_ENABLED}" != "false" ]; then
+      
+      export LLM_API_KEY={{ current_feature.vllm_password | default(false) }}
+
+      export VLLM_STRING="ENABLE_AI=true
+      LLM_PROVIDER=vllm
+      LLM_MODEL={{ current_feature.vllm_url | default(ibm-granite/granite-4.1-30b) }}
+      EMBED_MODEL={{ current_feature.vllm_llm_model | default(Ibm/granite-embedding-278m-multilingual) }}
+      LLM_BASE_URL={{ current_feature.vllm_embed_model | default(CHANGEME) }}"
+
+      echo $VLLM_STRING
+    fi 
+
+
+
     mv /tmp/ibm-concert/etc/params.ini /tmp/ibm-concert/etc/params.ini.all
     cat > /tmp/ibm-concert/etc/params.ini <<EOF
     
@@ -238,7 +255,7 @@
     # Takes a looooooot of time so set to false for the time being
     WORKFLOWS_INSTALL_ALL_INTEGRATIONS=false
 
-
+    $VLLM
 
     EOF
 
@@ -283,8 +300,12 @@
   when: (global_config.create_ocp_notifications | default(true))|bool == true  
 
 
+- name: 🚀 IBM Concert - Installation Log
+  debug: 
+    msg="Follow install at tail -f /tmp/ibm-concert/logs/product_install_logs_xxxxx_yyyyy.log"
 
-- name:   🚀 IBM Concert -  Installation
+
+- name:   🚀 IBM Concert - Installation
   shell: |
     cd  /tmp/
     echo ""
@@ -377,11 +398,11 @@
 
 - name:   🚀 IBM Concert - IBM Concert Integrate ITOM and TurboLite
   shell: |
-    export TURBO_URL=$(oc get route -n ibm-concert-optimise nginx -o jsonpath={.spec.host})
 
     echo "------------------------------------------------------------------------------------------------------------------------------"
-    echo " ✅ Register Turbo with ITOM"
+    echo " ✅ Register Turbo with Concert Platform"
     echo "------------------------------------------------------------------------------------------------------------------------------"
+    export TURBO_URL=$(oc get route -n ibm-concert-optimise nginx -o jsonpath={.spec.host})
     export CONCERT_HUB_NAMESPACE=$(oc get po -A|grep ibm-solis-core |awk '{print$1}')
     echo "CONCERT_HUB_NAMESPACE: $CONCERT_HUB_NAMESPACE"
     export DAL_URL="https://$TURBO_URL"
@@ -401,6 +422,10 @@
     echo "APIKEY:             $APIKEY"
 
 
+    echo ""
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    echo " ✅ Register Turbo with ITOM"
+    echo "------------------------------------------------------------------------------------------------------------------------------"
     # JSON_BODY="{\"group_id\":\"0000-0000-0000-0000-default\",\"account_id\":\"0000-0000-0000-0000\",\"dal_endpoint\":\"${DAL_URL}\",\"dal_user\":\"${DAL_USER}\",\"dal_password\":\"${DAL_PASSWORD}\"}"
     JSON_BODY="{\"group_id\":\"0000-0000-0000-0000-default\",\"account_id\":\"0000-0000-0000-0000\",\"turbolite_endpoint\":\"${DAL_URL}\",\"turbolite_user\":\"${DAL_USER}\",\"turbolite_password\":\"${DAL_PASSWORD}\"}"
 
@@ -411,22 +436,23 @@
       -d '${JSON_BODY}'"
 
 
-    # echo "------------------------------------------------------------------------------------------------------------------------------"
-    # echo " ✅ Register Turbo with Platform"
-    # echo "------------------------------------------------------------------------------------------------------------------------------"
-    # # Concert Observe: instana
-    # # Concert Optimize: turbonomic
-    # # Concert Protect and Concert Resilience: concert
-    # # Workflows: workflows
-    # # Data Apps: dataapps
 
+    echo ""
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    echo " ✅ Register Turbo with Platform"
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    # Concert Observe: instana
+    # Concert Optimize: turbonomic
+    # Concert Protect and Concert Resilience: concert
+    # Workflows: workflows
+    # Data Apps: dataapps
 
     # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- ls -al /tmp/ibm-concert/concert-hub/bin/
     # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+      kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
 
 
-
-
+    echo ""
     echo "------------------------------------------------------------------------------------------------------------------------------"
     echo " ✅ Keycloak Credentials"
     echo "------------------------------------------------------------------------------------------------------------------------------"
@@ -609,34 +635,38 @@
     }
     EOF
 
-    OBSERVABILITY_COORDINATOR_AGENT_URL="{{current_feature.instana_url | default("https://ibmdevsandbox-instanaibm.instana.io") }}/a2a"
 
-    curl -k -X POST "$AGENT_CARD_REGISTRATION_URL" \
-      -H "Secret: $AUTH_API_KEY" \
-      -H "Content-Type: application/json" \
-      -d @- <<EOF
-    {
-        "metadata": {
-          "name": "observability-coordinator",
-          "agentType": "generic",
-          "author": "admin",
-          "description": "Observability coordinator",
-          "version": "1.0.0",
-          "display_name": "observability-coordinator",
-          "organization": "itom",
-          "category": "observability"
-        },
-        "configuration": {
-            "endpoint_url": "$OBSERVABILITY_COORDINATOR_AGENT_URL",
-            "protocol": "a2a"
-        },
-        "security": {
-            "access_level": "public",
-            "requires_authentication": false,
-            "authentication_type": "none"
-        }
-    }
-    EOF
+    # echo "------------------------------------------------------------------------------------------------------------------------------"
+    # echo "    ✅ Register: OBSERVABILITY_COORDINATOR_AGENT_URL"
+
+    # OBSERVABILITY_COORDINATOR_AGENT_URL="{{current_feature.instana_url | default("https://ibmdevsandbox-instanaibm.instana.io") }}/a2a"
+
+    # curl -k -X POST "$AGENT_CARD_REGISTRATION_URL" \
+    #   -H "Secret: $AUTH_API_KEY" \
+    #   -H "Content-Type: application/json" \
+    #   -d @- <<EOF
+    # {
+    #     "metadata": {
+    #       "name": "observability-coordinator",
+    #       "agentType": "generic",
+    #       "author": "admin",
+    #       "description": "Observability coordinator",
+    #       "version": "1.0.0",
+    #       "display_name": "observability-coordinator",
+    #       "organization": "itom",
+    #       "category": "observability"
+    #     },
+    #     "configuration": {
+    #         "endpoint_url": "$OBSERVABILITY_COORDINATOR_AGENT_URL",
+    #         "protocol": "a2a"
+    #     },
+    #     "security": {
+    #         "access_level": "public",
+    #         "requires_authentication": false,
+    #         "authentication_type": "none"
+    #     }
+    # }
+    # EOF
 
 
     echo "------------------------------------------------------------------------------------------------------------------------------"

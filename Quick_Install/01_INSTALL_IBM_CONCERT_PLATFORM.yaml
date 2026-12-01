@@ -219,6 +219,10 @@ data:
         install: true
 
         # ---------------------------------------------------------------------
+        # CONCERT VERSION - check https://github.com/IBM/Concert/releases
+        concert_version: v3.1.0.4
+
+        # ---------------------------------------------------------------------
         # CONCERT SETTINGS
         concert_user: admin
         
@@ -272,11 +276,11 @@ data:
         # CONCERT PLATFORM VERSION - check https://github.com/IBM/Concert-Platform/releases
         # concert_platform_version: v3.0.2.1
 
+
         # ---------------------------------------------------------------------
-        # CONCERT VERSION - check https://github.com/IBM/Concert/releases
-        concert_version: v3.1.0.3
-
-
+        # INSTANA URL
+        instana_url: https://ibmdevsandbox-instanaibm.instana.io 
+        instana_token: NONE
 
         # ---------------------------------------------------------------------
         # PROJECT SETTINGS
