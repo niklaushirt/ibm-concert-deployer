@@ -177,7 +177,7 @@
 
 - name: 🚀 DATA ACCESS LAYER - Create Concert DAL
   shell: |
-    kubectl create -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/operator.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/operator.yaml
   ignore_errors: true
   args:
     executable: /bin/bash
