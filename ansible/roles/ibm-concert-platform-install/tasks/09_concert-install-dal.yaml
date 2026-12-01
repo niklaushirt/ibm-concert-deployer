@@ -52,9 +52,9 @@
 - name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) scc
   shell: |
     oc adm policy add-scc-to-group privileged system:serviceaccounts:ibm-concert-dal
-    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/service_account.yaml
-    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/role.yaml
-    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/role_binding.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/service_account.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/role.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/role_binding.yaml
   ignore_errors: true
   register: demo_robot_shop
         
@@ -160,7 +160,7 @@
 
 - name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) CRD
   shell: |
-    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/crds/charts_v1_xl_crd.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/crds/charts_v1_xl_crd.yaml
   ignore_errors: true
   args:
     executable: /bin/bash
@@ -177,7 +177,7 @@
 
 - name: 🚀 DATA ACCESS LAYER - Create Concert DAL
   shell: |
-    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.concert_optimise_version }}/deploy/operator.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/operator.yaml
   ignore_errors: true
   args:
     executable: /bin/bash
