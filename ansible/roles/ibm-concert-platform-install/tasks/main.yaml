@@ -111,47 +111,55 @@
 # INITIALIZATION
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # Placeholder for customization
-- name: (001/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialize Custom Hook
+- name: (001/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialize Custom Hook
   include_tasks: 00_init-custom-hook.yaml
 
 # Initialize Logging
-- name: (002/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialize Logging
+- name: (002/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialize Logging
   include_tasks: "{{role_path}}/../ibm-install-global/tasks/01_init-logging.yaml"
     
-- name: (003/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialization Checks
+- name: (003/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialization Checks
   include_tasks: 02_init-checks.yaml
  
-- name: (004/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Start Logging
+- name: (004/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Start Logging
   include_tasks: "{{role_path}}/../ibm-install-global/tasks/90-log-start.yaml"
 
 # Run Prerequisites
-- name: (005/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialization of the Installation
+- name: (005/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Initialization of the Installation
   include_tasks: 03_init-initialization.yaml
 
 
-- name: (006/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Get Storage Classes
+- name: (006/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Get Storage Classes
   include_tasks: "{{role_path}}/../ibm-install-global/tasks/05_init-get-storage-class.yaml"
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # INSTALL CONCERT PREREQUISITES
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
-- name: (007/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install IBM Concert Prerequisites 
+- name: (007/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install IBM Concert Prerequisites 
   include_tasks: 05_concert-prerequisites.yaml
  
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
+# INSTALL CONCERT DATA ACCESS LAYER
+# ---------------------------------------------------------------------------------------------------------------------------------------------------"      
+- name: (009/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install IBM Concert Data Layer (TurboLite)
+  include_tasks: 09_concert-install-dal.yaml
+  when: (global_config.install_dal | default(true))|bool == true  
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # INSTALL CONCERT RESILIENCE AND PROTECT
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"      
-- name: (009/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install IBM Concert  
+- name: (010/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install IBM Concert  
   include_tasks: 10_concert-install.yaml
 
  
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # INSTALL OPEN LDAP
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"      
-- name: (010/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install OpenLDAP
+- name: (011/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 Install OpenLDAP
   include_tasks: 21_addons-ldap.yaml
   when: (current_feature.install_ldap | default(false))|bool == true  
 
@@ -159,12 +167,12 @@
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # POSTINSTALL TASKS
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
-- name: (010/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡  Create Demo UI Openshift WebConsole Additional Menu Item
+- name: (012/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡  Create Demo UI Openshift WebConsole Additional Menu Item
   include_tasks: 91_addons-concert-create-ocp-tools-menu.yaml
   when: (global_config.create_ocp_items | default(true))|bool == true  
 
 
-- name: (011/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 End Logging
+- name: (013/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡 End Logging
   include_tasks: "{{role_path}}/../ibm-install-global/tasks/91-log-end.yaml"
 
 
@@ -346,7 +354,7 @@
   args:
     executable: /bin/bash
 
-- name: (012/012) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡  IBM Concert LOGINS
+- name: (012/013) - 🟡🟡🟡🟡🟡🟡🟡🟡🟡  IBM Concert LOGINS
   debug: 
     var: output_string.stdout_lines
     #verbosity: 1

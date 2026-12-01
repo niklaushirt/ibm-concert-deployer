@@ -430,13 +430,13 @@
 
 
 
-- name:   🚀 IBM Concert - IBM Concert Integrate ITOM and TurboLite
+- name:   🚀 IBM Concert - IBM Concert Integrate ITOM and Data Access Layer (TurboLite)
   shell: |
 
     echo "------------------------------------------------------------------------------------------------------------------------------"
     echo " ✅ Register Turbo with Concert Platform"
     echo "------------------------------------------------------------------------------------------------------------------------------"
-    export TURBO_URL=$(oc get route -n ibm-concert-optimise nginx -o jsonpath={.spec.host})
+    export TURBO_URL=$(oc get route -n ibm-concert-dal nginx -o jsonpath={.spec.host})
     export CONCERT_HUB_NAMESPACE=$(oc get po -A|grep ibm-solis-core |awk '{print$1}')
     echo "CONCERT_HUB_NAMESPACE: $CONCERT_HUB_NAMESPACE"
     export DAL_URL="https://$TURBO_URL"
@@ -482,8 +482,8 @@
     # # Data Apps: dataapps
 
     # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- ls -al /tmp/ibm-concert/concert-hub/bin/
-    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
-    #   kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-optimise.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-dal.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+    #   kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-dal.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
 
 
     echo ""
@@ -703,41 +703,41 @@
     # EOF
 
 
-    echo "------------------------------------------------------------------------------------------------------------------------------"
-    echo "    ✅ Register: OPTIMIZATION_COORDINATOR_AGENT"
+    # echo "------------------------------------------------------------------------------------------------------------------------------"
+    # echo "    ✅ Register: OPTIMIZATION_COORDINATOR_AGENT"
 
-    oc create route edge a2a-turboai -n ibm-concert-optimise --service=turboai --port=http-a2a-turboai
+    # oc create route edge a2a-turboai -n ibm-concert-dal --service=turboai --port=http-a2a-turboai
 
-    export OPTIMIZE_HOST=$(oc get route -n ibm-concert-optimise a2a-turboai -o jsonpath={.spec.host})
-    # OPTIMIZATION_COORDINATOR_AGENT_URL="https://$OPTIMIZE_HOST/turbonomic/turboai/a2a"
-    OPTIMIZATION_COORDINATOR_AGENT_URL="https://$OPTIMIZE_HOST"
+    # export OPTIMIZE_HOST=$(oc get route -n ibm-concert-dal a2a-turboai -o jsonpath={.spec.host})
+    # # OPTIMIZATION_COORDINATOR_AGENT_URL="https://$OPTIMIZE_HOST/turbonomic/turboai/a2a"
+    # OPTIMIZATION_COORDINATOR_AGENT_URL="https://$OPTIMIZE_HOST"
 
-    curl -k -X POST "$AGENT_CARD_REGISTRATION_URL" \
-      -H "Secret: $AUTH_API_KEY" \
-      -H "Content-Type: application/json" \
-      -d @- <<EOF
-    {
-        "metadata": {
-          "name": "optimization-coordinator",
-          "agentType": "generic",
-          "author": "admin",
-          "description": "Optimization coordinator",
-          "version": "1.0.0",
-          "display_name": "optimization-coordinator",
-          "organization": "itom",
-          "category": "optimization"
-        },
-        "configuration": {
-            "endpoint_url": "$OPTIMIZATION_COORDINATOR_AGENT_URL",
-            "protocol": "a2a"
-        },
-        "security": {
-            "access_level": "public",
-            "requires_authentication": false,
-            "authentication_type": "none"
-        }
-    }
-    EOF
+    # curl -k -X POST "$AGENT_CARD_REGISTRATION_URL" \
+    #   -H "Secret: $AUTH_API_KEY" \
+    #   -H "Content-Type: application/json" \
+    #   -d @- <<EOF
+    # {
+    #     "metadata": {
+    #       "name": "optimization-coordinator",
+    #       "agentType": "generic",
+    #       "author": "admin",
+    #       "description": "Optimization coordinator",
+    #       "version": "1.0.0",
+    #       "display_name": "optimization-coordinator",
+    #       "organization": "itom",
+    #       "category": "optimization"
+    #     },
+    #     "configuration": {
+    #         "endpoint_url": "$OPTIMIZATION_COORDINATOR_AGENT_URL",
+    #         "protocol": "a2a"
+    #     },
+    #     "security": {
+    #         "access_level": "public",
+    #         "requires_authentication": false,
+    #         "authentication_type": "none"
+    #     }
+    # }
+    # EOF
 
     echo "------------------------------------------------------------------------------------------------------------------------------"
     echo "    ✅ Register: CONCERT_COORDINATOR_AGENT"
@@ -905,10 +905,10 @@
     # echo " 🚀 Enable WatsonX In Turbo"
 
     kubectl create secret generic turboai-secret \
-    -n ibm-concert-optimise \
+    -n ibm-concert-dal \
     --from-literal=.env.secrets="watsonx.api_key={{current_feature.watsonx_token}}"
 
-    kubectl rollout restart -n ibm-concert-optimise deployment/turboai
+    kubectl rollout restart -n ibm-concert-dal deployment/turboai
 
   register: output_string
   ignore_errors: true
