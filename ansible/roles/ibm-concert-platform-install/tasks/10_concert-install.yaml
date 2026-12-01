@@ -146,6 +146,45 @@
 
 
 
+- name:   🚀 IBM Concert - TEST
+  shell: |
+    export INSTALL_DIR=/tmp/ibm-concert
+
+    export OCP_URL=$(oc get Infrastructure cluster -o jsonpath={.status.apiServerURL})
+    echo "OCP_URL: $OCP_URL"
+    CONSOLE_PATH=$(oc get route -n openshift-console console -o jsonpath={.spec.host})
+    #WORKFLOWS_INSTANCE_ADDRESS="{{ current_ibm_feature.project }}-workflows"${CONSOLE_PATH/console-openshift-console./}
+    WORKFLOWS_INSTANCE_ADDRESS=${CONSOLE_PATH/console-openshift-console/workflows}
+    echo ${WORKFLOWS_INSTANCE_ADDRESS}
+
+
+    VLLM_ENABLED={{ current_feature.enable_vllm | default(false) }}
+
+    if [ "${VLLM_ENABLED}" != "false" ]; then
+      
+      export LLM_API_KEY={{ current_feature.vllm_password | default(false) }}
+
+      export VLLM_STRING="ENABLE_AI=true
+      LLM_PROVIDER=vllm
+      LLM_MODEL={{ current_feature.vllm_url | default(ibm-granite/granite-4.1-30b) }}
+      EMBED_MODEL={{ current_feature.vllm_llm_model | default(Ibm/granite-embedding-278m-multilingual) }}
+      LLM_BASE_URL={{ current_feature.vllm_embed_model | default(CHANGEME) }}"
+
+      echo $VLLM_STRING
+    fi 
+  register: output_string
+  ignore_errors: false
+  args:
+    executable: /bin/bash
+
+- name: 🟣  OUTPUT
+  debug: 
+    var: output_string.stdout_lines
+    #verbosity: 1
+
+
+
+
 - name:   🚀 IBM Concert - Prepare Installation
   shell: |
     export INSTALL_DIR=/tmp/ibm-concert
