@@ -291,7 +291,7 @@
     # Takes a looooooot of time so set to false for the time being
     WORKFLOWS_INSTALL_ALL_INTEGRATIONS=false
 
-    $VLLM
+    $VLLM_STRING
 
     EOF
 
