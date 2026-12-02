@@ -264,3 +264,38 @@
   changed_when: false
   retries: 500
   delay: 15
+
+
+
+
+
+
+- name: 🚀 CONCERT OPTIMISE - Init Admin
+  shell: |
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    echo " 📥 Initialization"
+    
+    export TURBO_URL=$(oc get route -n ibm-concert-dal nginx -o jsonpath={.spec.host})
+    export TURBO_PASSWORD={{current_admin_pass}}
+
+    result=$(curl -XPOST -s -k -c /tmp/cookies -H 'accept: application/json' "https://$TURBO_URL/api/v3/initAdmin" -d "username=administrator&password=$TURBO_PASSWORD")
+    echo $result
+    result=$(curl -XPOST -s -k -c /tmp/cookies -H 'accept: application/json' "https://$TURBO_URL/api/v3/login?disable_hateoas=true" -d "username=administrator&password=$TURBO_PASSWORD")
+    echo $result
+
+    while [[ `curl -XPOST -s -k -c /tmp/cookies -H 'accept: application/json' "https://$TURBO_URL$/api/v3/login?hateoas=true" -d "username=administrator&password=$TURBO_PASSWORD"` =~ "InvalidCredentialsException" ]]
+    do
+      echo "Waiting for Turbo Init"
+      sleep 15
+    done
+
+  ignore_errors: true
+  register: output
+  args:
+    executable: /bin/bash
+- name: 🟣  OUTPUT
+  debug:
+    var: output.stdout_lines
+    verbosity: 1
+        
+

@@ -198,17 +198,17 @@
 
     VLLM_ENABLED={{ current_feature.enable_vllm | default(false) }}
 
-    if [ "${VLLM_ENABLED}" != "false" ]; then
+    # if [ "${VLLM_ENABLED}" != "false" ]; then
       
-      export LLM_API_KEY={{ current_feature.vllm_password | default(false) }}
+    #   export LLM_API_KEY={{ current_feature.vllm_password | default(false) }}
 
-      export VLLM_STRING="LLM_PROVIDER=vllm
-      LLM_MODEL={{ current_feature.vllm_url | default('ibm-granite/granite-4.1-30b') }}
-      EMBED_MODEL={{ current_feature.vllm_llm_model | default('Ibm/granite-embedding-278m-multilingual') }}
-      LLM_BASE_URL={{ current_feature.vllm_embed_model | default('CHANGEME') }}"
+    #   export VLLM_STRING="LLM_PROVIDER=vllm
+    #   LLM_MODEL={{ current_feature.vllm_url | default('ibm-granite/granite-4.1-30b') }}
+    #   EMBED_MODEL={{ current_feature.vllm_llm_model | default('Ibm/granite-embedding-278m-multilingual') }}
+    #   LLM_BASE_URL={{ current_feature.vllm_embed_model | default('CHANGEME') }}"
 
-      echo $VLLM_STRING
-    fi 
+    #   echo $VLLM_STRING
+    # fi 
 
 
 
@@ -289,7 +289,7 @@
     # Takes a looooooot of time so set to false for the time being
     WORKFLOWS_INSTALL_ALL_INTEGRATIONS=false
 
-    $VLLM_STRING
+    # $VLLM_STRING
 
     EOF
 
@@ -481,9 +481,9 @@
     # # Workflows: workflows
     # # Data Apps: dataapps
 
-    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- ls -al /tmp/ibm-concert/concert-hub/bin/
-    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-dal.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
-    #   kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-dal.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert-platform" | awk '{print $1}') -n ibm-installer -- ls -al /tmp/ibm-concert/concert-hub/bin/
+    # # kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert-platform" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-dal.svc.cluster.local:443 --kc-entrypoint-url=https://$TURBO_URL --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
+    #   kubectl exec -it $(kubectl get pods -n ibm-installer | grep "ibm-install-concert-platform" | awk '{print $1}') -n ibm-installer -- /tmp/ibm-concert/concert-hub/bin/manage-product.sh --action=add --deployment-type=k8s --product-id=turbonomic --instance-url=https://nginx.ibm-concert-dal.svc.cluster.local:9443 --namespace=$CONCERT_HUB_NAMESPACE --restart-hub=true
 
 
     echo ""
@@ -706,9 +706,9 @@
     # echo "------------------------------------------------------------------------------------------------------------------------------"
     # echo "    ✅ Register: OPTIMIZATION_COORDINATOR_AGENT"
 
-    # oc create route edge a2a-turboai -n ibm-concert-dal --service=turboai --port=http-a2a-turboai
+    # oc create route edge a2a-turboai -n ibm-concert-optimise --service=turboai --port=http-a2a-turboai
 
-    # export OPTIMIZE_HOST=$(oc get route -n ibm-concert-dal a2a-turboai -o jsonpath={.spec.host})
+    # export OPTIMIZE_HOST=$(oc get route -n ibm-concert-optimise a2a-turboai -o jsonpath={.spec.host})
     # # OPTIMIZATION_COORDINATOR_AGENT_URL="https://$OPTIMIZE_HOST/turbonomic/turboai/a2a"
     # OPTIMIZATION_COORDINATOR_AGENT_URL="https://$OPTIMIZE_HOST"
 
