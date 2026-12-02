@@ -1,0 +1,301 @@
+
+# *************************************************************************************************************************************************
+# --------------------------------------------------------------------------------------------------------------------------------------
+# Install Data Access Layer (TurboLite)
+# --------------------------------------------------------------------------------------------------------------------------------------
+# *************************************************************************************************************************************************
+
+# --------------------------------------------------------------------------------------------------------------------------------------
+# Install Data Access Layer (TurboLite)
+# --------------------------------------------------------------------------------------------------------------------------------------
+
+- name: 🛰️  START - INSTALL DATA ACCESS LAYER
+  debug: 
+    msg="{{ lookup('pipe','date +%d.%m.%Y---%H:%M:%S') }}"
+
+
+- name: Log
+  shell: |
+    export MESSAGE="Installing DATA ACCESS LAYER"
+    export currentDate=$(date +%Y-%m-%d_%H:%M)
+    echo "---------------------------------------------------------------------------------------------------------------------------------------------------" >> ../install_{{current_feature.kind}}.log
+    echo $currentDate" - "$MESSAGE  >> ../install_{{current_feature.kind}}.log
+  ignore_errors: true
+
+- name: 📣 OCP CONSOLE - Create Openshift NOTIFICATION
+  shell: |
+    cat <<EOF | oc apply -f -
+    apiVersion: console.openshift.io/v1
+    kind: ConsoleNotification
+    metadata:
+      name: ibm-concert-operate-notification-status
+    spec:
+      backgroundColor: '#ffd500'
+      color: '#000'
+      location: {{global_config.position_ocp_notifications | default("BannerTop")}}
+      text: 'Installing {{current_feature.kind}} - Data Access Layer Prerequisites'    
+    EOF
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  when: (global_config.create_ocp_notifications | default(true))|bool == true  
+
+
+- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) namespace
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "ibm-concert-dal"
+    state: present
+  
+
+- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) scc
+  shell: |
+    oc adm policy add-scc-to-group privileged system:serviceaccounts:ibm-concert-dal
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/service_account.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/role.yaml
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/role_binding.yaml
+  ignore_errors: true
+  register: demo_robot_shop
+        
+
+
+- name: 👩‍💻 DATA ACCESS LAYER - Get FS Group from Namespace
+  shell: |
+        oc get -n ibm-concert-dal -o json | jq -r '.metadata.annotations["openshift.io/sa.scc.uid-range"] | split("/")[0]'
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  register: FS_GROUP
+
+
+- name: 👩‍💻 DATA ACCESS LAYER - Set FS Group from Namespace {{ FS_GROUP.stdout }} 
+  set_fact: FS_GROUP={{ FS_GROUP.stdout }} 
+
+
+
+
+
+- name: 👩‍💻 DATA ACCESS LAYER - Get Concert Hub URL
+  shell: |
+        CONSOLE_PATH=$(oc get route -n openshift-console console -o jsonpath={.spec.host})
+        CONSOLE_URL="https://"$CONSOLE_PATH
+        API_URL=${CONSOLE_URL/console-openshift-console.apps/api}:6443
+        BASE_URL=${CONSOLE_PATH/console-openshift-console.apps./}
+        CONCERT_HUB_NAMESPACE=ibm-concert-hub
+        HUB_URL="https://solis-hub-$CONCERT_HUB_NAMESPACE.apps."$BASE_URL
+        echo ${HUB_URL}
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  register: HUB_URL
+
+
+- name: 👩‍💻 DATA ACCESS LAYER - Set Get Concert Hub URL {{ HUB_URL.stdout }} 
+  set_fact: HUB_URL={{ HUB_URL.stdout }} 
+
+
+
+
+- name: 👩‍💻 DATA ACCESS LAYER - Get Concert Gateway Host
+  shell: |
+        export CONCERT_NAMESPACE=ibm-concert
+        export CONCERT_HUB_NAMESPACE=ibm-concert-hub
+        CONSOLE_PATH=$(oc get route -n openshift-console console -o jsonpath={.spec.host})
+        CONSOLE_URL="https://"$CONSOLE_PATH
+        API_URL=${CONSOLE_URL/console-openshift-console.apps/api}:6443
+        BASE_URL=${CONSOLE_PATH/console-openshift-console.apps./}
+        PLATFORM_GW_HOST="solis-hub-$CONCERT_HUB_NAMESPACE.apps."$BASE_URL
+        echo ${PLATFORM_GW_HOST}
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  register: PLATFORM_GW_HOST
+
+
+- name: 👩‍💻 DATA ACCESS LAYER - Set Get Concert Gateway Host {{ PLATFORM_GW_HOST.stdout }} 
+  set_fact: PLATFORM_GW_HOST={{ PLATFORM_GW_HOST.stdout }} 
+
+
+
+ 
+# - name: 👩‍💻 DATA ACCESS LAYER - Install Ping
+#   shell: |
+#         apt update
+#         apt-get install -y iputils-ping
+#   ignore_errors: true
+#   args:
+#     executable: /bin/bash
+#   register: HOST_IP
+
+
+
+# - name: 👩‍💻 DATA ACCESS LAYER - Get External Cluster IP
+#   shell: |
+#         CONSOLE_PATH=$(oc get route -n openshift-console console -o jsonpath={.spec.host})
+#         EXT_IP=$(ping $CONSOLE_PATH -c 1 -q | grep -m1 "("| awk '{print $3}' | sed "s/[(]//" | sed "s/[)]//" | sed "s/[:]//")
+
+#         echo ${EXT_IP}
+#   ignore_errors: true
+#   register: HOST_IP
+
+
+# - name: 👩‍💻 DATA ACCESS LAYER - Set External Cluster IP {{ HOST_IP.stdout }} 
+#   set_fact: HOST_IP={{ HOST_IP.stdout }} 
+
+
+
+
+- name: 🌐 DATA ACCESS LAYER - Create TLS Gateway Secret
+  shell: |
+        oc get secret -n openshift-ingress $(kubectl get secrets -n openshift-ingress | grep "-serving-cert" | awk '{print $1}') -o jsonpath='{.data.tls\.crt}'| base64 -d > cert.crt
+        oc get secret -n openshift-ingress $(kubectl get secrets -n openshift-ingress | grep "-serving-cert" | awk '{print $1}') -o jsonpath='{.data.tls\.key}'| base64 -d > cert.key
+        oc create secret tls -n ibm-concert-dal nginx-ingressgateway-certs --cert=./cert.crt --key=./cert.key
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+
+
+
+
+- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) CRD
+  shell: |
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/crds/charts_v1_xl_crd.yaml
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+
+
+
+- name: 🕦 DATA ACCESS LAYER - Wait for CRD to become ready
+  shell: oc get crd -n ibm-concert-dal xls.charts.helm.k8s.io --ignore-not-found  --no-headers| grep -c ""
+  register: kubectl_get_pods
+  until: kubectl_get_pods.stdout == "1"
+  retries: 500
+  delay: 15
+
+
+- name: 🚀 DATA ACCESS LAYER - Create Concert DAL
+  shell: |
+    kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/operator.yaml
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+
+
+- name: 📣 OCP CONSOLE - Create Openshift NOTIFICATION
+  shell: |
+    cat <<EOF | oc apply -f -
+    apiVersion: console.openshift.io/v1
+    kind: ConsoleNotification
+    metadata:
+      name: ibm-concert-operate-notification-status
+    spec:
+      backgroundColor: '#ffd500'
+      color: '#000'
+      location: {{global_config.position_ocp_notifications | default("BannerTop")}}
+      text: 'Installing {{current_feature.kind}} - Create Create Data Access Layer'    
+    EOF
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  when: (global_config.create_ocp_notifications | default(true))|bool == true  
+
+
+
+- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite)
+  kubernetes.core.k8s:
+    state: present
+    namespace: ibm-concert-dal
+    template: ./templates/ibm-concert-dal/dal-instance.j2
+  
+
+- name: 🕦 DATA ACCESS LAYER - Wait for 120 seconds
+  shell: sleep 120
+
+
+
+
+# --------------------------------------------------------------------------------------------------------------------------------------
+# Wait for ibm-concert-dal Namespace to be ready
+# --------------------------------------------------------------------------------------------------------------------------------------
+
+- name: 📣 OCP CONSOLE - Create Openshift NOTIFICATION
+  shell: |
+    cat <<EOF | oc apply -f -
+    apiVersion: console.openshift.io/v1
+    kind: ConsoleNotification
+    metadata:
+      name: ibm-concert-operate-notification-status
+    spec:
+      backgroundColor: '#ff7700'
+      color: '#000'
+      location: {{global_config.position_ocp_notifications | default("BannerTop")}}
+      text: 'Installing {{current_feature.kind}} - 🕦 Wait for Data Access Layer (TurboLite) to be ready (about 10-15 minutes) - Started at $(date +%H:%M) UTC'    
+    EOF
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  when: (global_config.create_ocp_notifications | default(true))|bool == true  
+
+
+
+
+- name: 🕦 DATA ACCESS LAYER - Wait for >16 pods in namespace ibm-concert-dal
+  shell: oc get po -n ibm-concert-dal |grep "1/"| wc -l
+  register: kubectl_num_pods
+  until: kubectl_num_pods.stdout|int > 16
+  retries: 500
+  delay: 15
+
+- name: 🕦 DATA ACCESS LAYER - Wait for ibm-concert-dal to become ready
+  shell: oc get po -n ibm-concert-dal | grep -v Running |grep -v Completed|grep -v Error|grep -v prometheus-server |grep -v concert-gateway |grep -v postgres-0| grep -c ""
+  register: kubectl_get_pods
+  until: kubectl_get_pods.stdout == "1"
+  retries: 500
+  delay: 15
+
+
+- name: 🕦 DATA ACCESS LAYER - Wait for all pods in ibm-concert-dal to become ready
+  shell: oc get po -n ibm-concert-dal | grep "0/" | grep -c ""
+  register: kubectl_get_pods
+  until: (kubectl_get_pods.stdout | int) < 1
+  failed_when: kubectl_get_pods.rc not in [0, 1]
+  changed_when: false
+  retries: 500
+  delay: 15
+
+
+
+
+
+
+- name: 🚀 CONCERT OPTIMISE - Init Admin
+  shell: |
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    echo " 📥 Initialization"
+    
+    export TURBO_URL=$(oc get route -n ibm-concert-dal nginx -o jsonpath={.spec.host})
+    export TURBO_PASSWORD={{current_admin_pass}}
+
+    result=$(curl -XPOST -s -k -c /tmp/cookies -H 'accept: application/json' "https://$TURBO_URL/api/v3/initAdmin" -d "username=administrator&password=$TURBO_PASSWORD")
+    echo $result
+    result=$(curl -XPOST -s -k -c /tmp/cookies -H 'accept: application/json' "https://$TURBO_URL/api/v3/login?disable_hateoas=true" -d "username=administrator&password=$TURBO_PASSWORD")
+    echo $result
+
+    while [[ `curl -XPOST -s -k -c /tmp/cookies -H 'accept: application/json' "https://$TURBO_URL$/api/v3/login?hateoas=true" -d "username=administrator&password=$TURBO_PASSWORD"` =~ "InvalidCredentialsException" ]]
+    do
+      echo "Waiting for Turbo Init"
+      sleep 15
+    done
+
+  ignore_errors: true
+  register: output
+  args:
+    executable: /bin/bash
+- name: 🟣  OUTPUT
+  debug:
+    var: output.stdout_lines
+    verbosity: 1
+        
+

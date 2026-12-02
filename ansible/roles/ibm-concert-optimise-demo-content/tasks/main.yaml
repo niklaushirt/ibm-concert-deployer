@@ -146,7 +146,7 @@
       OS=$(uname -s | tr '[:upper:]' '[:lower:]')
       if [ "${OS}" == "darwin" ]; then
             echo "MAC"
-            LICENSE_FILE=$(pwd)"/roles/ibm-ibm-concert-optimise-demo-content/vars/lic.yaml"
+            LICENSE_FILE=$(pwd)"/roles/ibm-concert-optimise-demo-content/vars/lic.yaml"
       else
             LICENSE_FILE="{{role_path}}/vars/lic.yaml"
       fi    

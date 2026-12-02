@@ -131,7 +131,23 @@ spec:
               echo "------------------------------------------------------------------------------------------------------------------------------"
       
 
-              oc delete Xl -n ibm-concert-optimise xl-release 
+
+              export VERSION=8.21.5
+
+              oc delete Xl -n ibm-concert-dal platform-dal
+
+              sleep 15
+
+              oc delete -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/$VERSION/deploy/service_account.yaml
+              oc delete -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/$VERSION/deploy/role.yaml
+              oc delete -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/$VERSION/deploy/role_binding.yaml
+              oc delete -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/$VERSION/deploy/crds/charts_v1_xl_crd.yaml
+              oc delete -n ibm-concert-optimdalise -f https://raw.githubusercontent.com/IBM/t8c-operator/$VERSION/deploy/operator.yaml
+
+              oc delete ns ibm-concert-dal &
+
+
+
               sleep 15
               oc delete ns home-ui &
               oc delete ns sock-shop &
@@ -143,15 +159,13 @@ spec:
               oc delete ns ibm-demo-ui &
 
               oc delete ns ibm-concert &
+              oc delete ns ibm-concert-dal &
               oc delete ns ibm-concert-dataapps &
               oc delete ns ibm-concert-hub &
               oc delete ns ibm-concert-workflows &
               oc delete ns ibm-concert-workflows-faas &
               oc delete ns ibm-concert-securecoder &
               oc delete ns faas &
-
-
-              oc delete ns ibm-concert-optimise &
 
               oc delete ConsoleNotifications --all
 

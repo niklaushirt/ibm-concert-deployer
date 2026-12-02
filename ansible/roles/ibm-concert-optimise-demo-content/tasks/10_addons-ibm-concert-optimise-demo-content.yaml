@@ -201,6 +201,27 @@
 
 
 
+- name: 🚀 CONCERT OPTIMISE - Create _ibm_platformcore_internal_user External User
+  shell: |
+    echo "------------------------------------------------------------------------------------------------------------------------------"
+    echo " 📥 Create Administrator"
+    result=$(curl -XPOST -s -k "https://{{TURBO_URL}}/api/v3/users" -b /tmp/cookies  -H 'Content-Type: application/json;' -H 'accept: application/json' -d ' {"displayName":"_ibm_platformcore_internal_user","loginProvider":"LDAP","roles":[{"name":"OBSERVER"}],"type":"DedicatedCustomer","username":"_ibm_platformcore_internal_user"}')
+    echo $result
+    echo ""
+    echo ""
+  ignore_errors: true
+  register: output
+  args:
+    executable: /bin/bash
+  when: current_feature.create_user|bool == true
+- name: 🟣  OUTPUT
+  debug:
+    var: output.stdout_lines
+    verbosity: 1
+  when: current_feature.create_user|bool == true
+
+
+
 # --------------------------------------------------------------------------------------------------------
 # --------------------------------------------------------------------------------------------------------
 # CREATE GROUPS
@@ -831,7 +852,7 @@
   shell: |
     echo "------------------------------------------------------------------------------------------------------------------------------"
     echo " 🚀 Deploy Synthetic Metrics Server for DIF"
-    oc apply -f ./roles/ibm-ibm-concert-optimise-demo-content/templates/create-data-ingestion.yaml
+    oc apply -f ./roles/ibm-concert-optimise-demo-content/templates/create-data-ingestion.yaml
     echo ""
     echo ""
     export robotshopUUID=$(curl -XGET -s -k "https://{{TURBO_URL}}/api/v3/topologydefinitions" -b /tmp/cookies  -H 'Content-Type: application/json;' -H 'accept: application/json'|jq -r '.[]|select(.displayName=="RobotShopSynthetic").uuid')
@@ -1074,8 +1095,8 @@
   shell: |
     echo "------------------------------------------------------------------------------------------------------------------------------"
     echo " 🚀 Deploy Memory and CPU Hogs"
-    oc apply  -f ./roles/ibm-ibm-concert-optimise-demo-content/templates/prime_numbers-deploy.yaml
-    oc apply  -f ./roles/ibm-ibm-concert-optimise-demo-content/templates/memory_grabber.yaml
+    oc apply  -f ./roles/ibm-concert-optimise-demo-content/templates/prime_numbers-deploy.yaml
+    oc apply  -f ./roles/ibm-concert-optimise-demo-content/templates/memory_grabber.yaml
     echo ""
     echo ""
   ignore_errors: true

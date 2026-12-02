@@ -520,6 +520,7 @@ echo ""
 
 oc delete ConsoleNotification ibm-concert-operate-notification-turbo>/dev/null 2>/dev/null
 export appURL=$(oc get routes -n ibm-concert-optimise nginx -o jsonpath="{['spec']['host']}")|| true
+if [[ $existing == "" ]]; then
 cat <<EOF | oc apply -f -
 apiVersion: console.openshift.io/v1
 kind: ConsoleNotification
@@ -535,7 +536,7 @@ spec:
             text: IBM Concert Optimise
 
 EOF
-
+fi
 
 
 

@@ -138,76 +138,6 @@ data:
     # IBM CONCERT PLATFORM INSTALLATION
     # --------------------------------------------------------------------------------------------------------------------------------------
 
-
-
-
-    # --------------------------------------------------------------------------------------------------------------------------------------
-    # IBM CONCERT OPTIMIZE (CONCERT OPTIMISE - Prerequisite for IBM CONCERT platform)
-    # --------------------------------------------------------------------------------------------------------------------------------------
-
-    - project: ibm-concert-optimise
-      instances:
-
-      - name: ibm-concert-optimise
-        kind: IBMConcertOptimise
-        install: true
-        concert_optimise_version: 8.21.5
-
-        # Only install Concert Optimise Lite (no additional add-ons) if set to true - as Concert platform Backend
-        concert_optimise_lite: true
-
-        # --------------------------------------------------------------------------------------------------------------------------------------
-        # Storage Classes Override for this Instance (see comment below)
-        # --------------------------------------------------------------------------------------------------------------------------------------
-        #storage_class_file: automatic
-        #storage_class_block: automatic
-
-
-      - name: ibm-concert-optimise-demo-content
-        kind: IBMConcertOptimiseDemoContent
-        install: true
-        # Admin User Password (OVERRIDES GLOBAL PASSWORD)
-        #concert_optimise_admin_password: CHANGEME
-
-        # ---------------------------------------------------------------------
-        # Concert Optimise License (must be base64 encoded)
-        concert_optimise_license: NONE
-
-        # ---------------------------------------------------------------------
-        # Create Demo User
-        create_user: true
-        # Demo User Name
-        demo_user: demo
-        # Demo User Password (OVERRIDES GLOBAL PASSWORD)
-        #concert_optimise_demo_password: CHANGEME
-        # ---------------------------------------------------------------------
-        # Create Groups
-        group_vcenter_vms: false
-        group_robotshop: false
-        group_licensing: false
-        # ---------------------------------------------------------------------
-        # Create Demo Apps
-        install_demoapps: false
-        # ---------------------------------------------------------------------
-        # Create a custom app to show links to all installed IT Automation Products
-        create_home_ui: false
-        # ---------------------------------------------------------------------
-        # Create Targets
-        target_instana: false
-        # ---------------------------------------------------------------------
-        # Create Memory and CPU hogs
-        resource_hogs: false
-        # ---------------------------------------------------------------------
-        # Create Metrics server, DIF integration and RobotShop BuisnessApp
-        metrics_dif: false
-        # ---------------------------------------------------------------------
-        # Create a valid ingress certificate when on ITZ
-        create_valid_ingress_itz: false
-
-
-
-
-
     # --------------------------------------------------------------------------------------------------------------------------------------
     # IBM CONCERT platform
     # --------------------------------------------------------------------------------------------------------------------------------------
@@ -219,9 +149,17 @@ data:
         install: true
 
         # ---------------------------------------------------------------------
+        # CONCERT VERSION - check https://github.com/IBM/Concert/releases
+        concert_version: v3.1.0.4
+
+        # ---------------------------------------------------------------------
+        # CONCERT DAL VERSION - check https://www.ibm.com/docs/en/tarm
+        dal_version: 8.21.5
+
+        # ---------------------------------------------------------------------
         # CONCERT SETTINGS
         concert_user: admin
-        
+
         # ---------------------------------------------------------------------
         # CONCERT AI FEATURES - Configure AI Features (WatsonX)
         # See her https://www.ibm.com/docs/en/concert-platform?topic=guide-configuring-watsonxai-concert-platform
@@ -239,6 +177,8 @@ data:
         # INSTALL_CONCERT: Set as true if Concert should be installed
         enable_VEIAS: false
 
+        # INSTALL_DAL: Set as True if you want to install DAL (former TurboLite)
+        install_dal: true
 
         # INSTALL_DATAAPPS: Set as true if Data Apps should be installed
         install_dataapps: true
@@ -272,11 +212,11 @@ data:
         # CONCERT PLATFORM VERSION - check https://github.com/IBM/Concert-Platform/releases
         # concert_platform_version: v3.0.2.1
 
+
         # ---------------------------------------------------------------------
-        # CONCERT VERSION - check https://github.com/IBM/Concert/releases
-        concert_version: v3.1.0.3
-
-
+        # INSTANA URL
+        instana_url: https://ibmdevsandbox-instanaibm.instana.io 
+        instana_token: NONE
 
         # ---------------------------------------------------------------------
         # PROJECT SETTINGS
@@ -397,7 +337,7 @@ subjects:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ibm-install-concert
+  name: ibm-install-concert-platform
   namespace: ibm-installer
 spec:
 
