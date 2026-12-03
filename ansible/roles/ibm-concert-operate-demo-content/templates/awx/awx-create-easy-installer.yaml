@@ -38,8 +38,8 @@ subjects:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ibm-installer
-  namespace: default
+  name: ibm-installeraaaa
+  namespace: ibm-installer
   labels:
       app: ibm-installer
 spec:
@@ -54,7 +54,7 @@ spec:
     spec:
       serviceAccount: ibm-installer-admin
       containers:
-      - image: quay.io/niklaushirt/ibm-installer:2.0
+      - image: quay.io/niklaushirt/ibm-concert-tools:1.0.0
         imagePullPolicy: Always
         name: installer
         command:
