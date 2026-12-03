@@ -17,7 +17,67 @@
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
 # ---------------------------------------------------------------------------------------------------------------------------------------------------"
+# ✅ Adapt Concert instance settings"
+#   🛠️   Setting: Enable Goal evaluation"
+#   🛠️   Setting: Enable Resilience and Compliance agents"
+#   🛠️   Setting: Enable Vulnerability Scoring"
+#   🛠️   Setting: Enable Vulnerability Risk Scoring"
+#   🛠️   Setting: Enable Vulnerability Lookup"
+#   🛠️   Setting: Enable container security"
+#   🛠️   Setting: Disallow BSD-1-Clause and BSD-2-Clause Licenses for demo"
+#   🛠️   Setting: Enable Secure Coder - BUDDY"
 
+# ✅ Load Sample Data for Concert and Power"
+
+# ✅ Create Credentials"
+#   🔐   Create BOB Credential"
+#   🔐   Create Git Credential"
+#   🔐   Create Empty Git Credential"
+#   🔐   Create OCP Credential"
+
+# ✅ Create Environments"
+#   🌍   Create Development"
+#   🌍   Create Test"
+#   🌍   Create Production"
+
+# ✅ Create OCP Applications - Resilience"
+#   📦   Create OCP Application: Robot Shop MAIN"
+#   📦   Create OCP Application: Galaxium Travels"
+#   📦   Create OCP Application: Sock Shop"
+
+# ✅ Create GIT Applications - Protect"
+#   🗄️   Create GIT Application: Robot Shop MAIN"
+#   🗄️   Create GIT Application: Robot Shop VULNERABLE"
+#   🗄️   Create GIT Application: Robot Shop FIXv(security-fix-1794125693)"
+#   🗄️   Create GIT Application: Galaxium Travels"
+#   🗄️   Create GIT Application: Sock Shop"
+
+# ✅ Create Compliance Applications - Protect"
+#   🗄️   Create Compliance Application: Robot Shop"
+#   🗄️   Create Compliance Application: Galaxium Travels"
+#   🗄️   Create Compliance Application: Sock Shop"
+
+# ✅ Create Application Group"
+
+# ✅ Create Goals"
+#   🗄️   Create Goal: Demo Enterprise Risk Tendency"
+#   🗄️   Create Goal: Demo No Secret Code"
+#   🗄️   Create Goal: Demo Application SLA adherence"
+#   🗄️   Create Goal: Demo Vulnerability SLA adherence"
+#   🗄️   Create Goal: Demo Exposure SLA adherence"
+
+# ✅ Run Jobs"
+
+# ✅ Create Simulated Postures"
+#   🗄️   Create Simulated Posture Robot Shop -6 to +1 month"
+#   🗄️   Create Simulated Posture Galaxium Travels"
+#   🗄️   Create Simulated Posture Sock Shop"
+
+# ✅ Create Compliance Profiles"
+#   🗄️   Add catalogs"
+#         Federal Act on Data Protection (FADP) - Switzerland
+#         Digital Operational Resilience Act (DORA)
+#         CIS Controls
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
