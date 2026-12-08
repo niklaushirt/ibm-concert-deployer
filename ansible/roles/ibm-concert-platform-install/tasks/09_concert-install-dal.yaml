@@ -49,7 +49,7 @@
     state: present
   
 
-- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) scc
+- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) Roles
   shell: |
     oc adm policy add-scc-to-group privileged system:serviceaccounts:ibm-concert-dal
     kubectl create -n ibm-concert-dal -f https://raw.githubusercontent.com/IBM/t8c-operator/{{ current_feature.dal_version }}/deploy/service_account.yaml
@@ -58,6 +58,19 @@
   ignore_errors: true
   register: demo_robot_shop
         
+
+- name: 🚀 DATA ACCESS LAYER - Create Data Access Layer (TurboLite) scc
+  shell: |
+    oc delete clusterrolebinding ibm-concert-dal-admin1 --ignore-not-found
+    oc delete clusterrolebinding ibm-concert-dal-admin2 --ignore-not-found
+    oc delete clusterrolebinding ibm-concert-dal-admin3 --ignore-not-found
+    oc adm policy add-scc-to-group anyuid system:serviceaccounts:ibm-concert-dal
+    oc create clusterrolebinding ibm-concert-dal-admin1 --clusterrole=cluster-admin --serviceaccount=ibm-concert-dal:t8c-operator
+    oc create clusterrolebinding ibm-concert-dal-admin2 --clusterrole=cluster-admin --serviceaccount=ibm-concert-dal:turbo-user
+    oc create clusterrolebinding ibm-concert-dal-admin3 --clusterrole=cluster-admin --serviceaccount=ibm-concert-dal:default
+  ignore_errors: true
+  register: demo_robot_shop
+
 
 
 - name: 👩‍💻 DATA ACCESS LAYER - Get FS Group from Namespace
