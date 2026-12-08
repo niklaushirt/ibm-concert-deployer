@@ -62,13 +62,13 @@
 
 - name: 🚀 CONCERT OPTIMISE - Create Concert Optimise scc
   shell: |
-    oc delete clusterrolebinding ibm-concert-dal-admin1 --ignore-not-found
-    oc delete clusterrolebinding ibm-concert-dal-admin2 --ignore-not-found
-    oc delete clusterrolebinding ibm-concert-dal-admin3 --ignore-not-found
-    oc adm policy add-scc-to-group anyuid system:serviceaccounts:ibm-concert-dal
-    oc create clusterrolebinding ibm-concert-dal-admin1 --clusterrole=cluster-admin --serviceaccount=ibm-concert-dal:t8c-operator
-    oc create clusterrolebinding ibm-concert-dal-admin2 --clusterrole=cluster-admin --serviceaccount=ibm-concert-dal:turbo-user
-    oc create clusterrolebinding ibm-concert-dal-admin3 --clusterrole=cluster-admin --serviceaccount=ibm-concert-dal:default
+    oc delete clusterrolebinding ibm-concert-optimise-admin1 --ignore-not-found
+    oc delete clusterrolebinding ibm-concert-optimise-admin2 --ignore-not-found
+    oc delete clusterrolebinding ibm-concert-optimise-admin3 --ignore-not-found
+    oc adm policy add-scc-to-group anyuid system:serviceaccounts:ibm-concert-optimise
+    oc create clusterrolebinding ibm-concert-optimise-admin1 --clusterrole=cluster-admin --serviceaccount=ibm-concert-optimise:t8c-operator
+    oc create clusterrolebinding ibm-concert-optimise-admin2 --clusterrole=cluster-admin --serviceaccount=ibm-concert-optimise:turbo-user
+    oc create clusterrolebinding ibm-concert-optimise-admin3 --clusterrole=cluster-admin --serviceaccount=ibm-concert-optimise:default
   ignore_errors: true
   register: demo_robot_shop
         
