@@ -1,0 +1,165 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: odoo-config
+data:
+  odoo.conf: |
+    [options]
+    admin_passwd = CHANGE_ME_BEFORE_FIRST_USE
+    addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+    data_dir = /var/lib/odoo
+    proxy_mode = True
+    list_db = True
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: odoo-db
+type: Opaque
+stringData:
+  username: odoo
+  password: CHANGE_ME_BEFORE_FIRST_USE
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: odoo
+  labels:
+    app.kubernetes.io/name: odoo
+spec:
+  to:
+    kind: Service
+    name: odoo
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: odoo
+  labels:
+    app.kubernetes.io/name: odoo
+spec:
+  ports:
+    - name: http
+      port: 8069
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: odoo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: odoo
+  labels:
+    app.kubernetes.io/name: odoo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: odoo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: odoo
+    spec:
+      terminationGracePeriodSeconds: 60
+      initContainers:
+        - name: wait-for-postgres
+          image: quay.io/sclorg/postgresql-16-c9s:latest
+          command:
+            - /bin/sh
+            - -c
+            - until pg_isready -h odoo-postgres -p 5432; do echo 'Waiting for PostgreSQL'; sleep 3; done
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+      containers:
+        - name: odoo
+          image: docker.io/library/odoo:16.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8069
+              protocol: TCP
+          env:
+            - name: HOST
+              value: odoo-postgres
+            - name: PORT
+              value: "5432"
+            - name: USER
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db
+                  key: username
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: odoo-db
+                  key: password
+          args:
+            - "--config=/etc/odoo/odoo.conf"
+          volumeMounts:
+            - name: odoo-data
+              mountPath: /var/lib/odoo
+            - name: odoo-config
+              mountPath: /etc/odoo/odoo.conf
+              subPath: odoo.conf
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /web/login
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /web/login
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /web/login
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+      volumes:
+        - name: odoo-data
+          persistentVolumeClaim:
+            claimName: odoo-data
+        - name: odoo-config
+          configMap:
+            name: odoo-config
+            items:
+              - key: odoo.conf
+                path: odoo.conf
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: odoo-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

@@ -221,3 +221,64 @@
 
   when: OBJECT_EXISTS.stdout|length == 0
 
+# --------------------------------------------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------------------------------------------
+# APPLICATION ODOO
+# --------------------------------------------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------------------------------------------
+# - name: 📺 DEMO APPS - Check Odoo
+#   shell: |
+#     oc get namespace --ignore-not-found odoo
+#   ignore_errors: true
+#   register: OBJECT_EXISTS
+
+
+- name: 📺 DEMO APPS - Install Odoo
+  block:
+  - name: DEMO APPS -              🚀 Create odoo namespace
+    kubernetes.core.k8s:
+      api_version: v1
+      kind: Namespace
+      name: "odoo"
+      state: present
+    #when: INSTALL_DEMO_APPS|bool == true
+
+              
+
+  - name: 📺 DEMO APPS - Create odoo application
+    kubernetes.core.k8s:
+      state: present
+      namespace: odoo
+      src: ./templates/demo_apps/odoo/postgres.yaml
+    #when: INSTALL_DEMO_APPS|bool == true
+
+  - name: 📺 DEMO APPS - Create odoo application
+    kubernetes.core.k8s:
+      state: present
+      namespace: odoo
+      src: ./templates/demo_apps/odoo/odoo.yaml
+    #when: INSTALL_DEMO_APPS|bool == true
+
+
+  - name: 📺 DEMO APPS - Create odoo secrets
+    shell: |
+
+      oc patch secret/odoo-db -n odoo --type=merge -p '{
+        "data": {
+          "password": "'$(date +%s | sha256sum | base64 )'"
+        }
+      }'
+
+      oc patch cm/odoo-config -n odoo --type=merge -p '{
+        "data": {
+          "odoo.conf": "[options] \n admin_passwd = '$(date +%s | sha256sum | head -c 12| base64 )' \n addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons\n data_dir = /var/lib/odoo\n proxy_mode = True\n list_db = True"
+        }
+      }'
+
+      oc rollout restart -n odoo deployment/odoo-postgres
+      oc rollout restart -n odoo deployment/odoo
+
+    ignore_errors: true
+    register: demo_robot_shop
+    #when: INSTALL_DEMO_APPS|bool == true
+
