@@ -262,12 +262,12 @@
 
   - name: 📺 DEMO APPS - Create odoo secrets
     shell: |
-
-      oc patch secret/odoo-db -n odoo --type=merge -p '{
+      oc patch secret odoo-db -n odoo --type=merge -p '{
         "data": {
-          "password": "'$(date +%s | sha256sum | base64 )'"
+          "password": "'$(date +%s | sha256sum | head -c 12| base64 )'"
         }
       }'
+
 
       oc patch cm/odoo-config -n odoo --type=merge -p '{
         "data": {
