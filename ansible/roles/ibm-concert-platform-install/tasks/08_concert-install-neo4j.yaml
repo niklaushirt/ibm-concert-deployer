@@ -1,0 +1,321 @@
+
+# *************************************************************************************************************************************************
+# --------------------------------------------------------------------------------------------------------------------------------------
+# Install NEO4J
+# --------------------------------------------------------------------------------------------------------------------------------------
+# *************************************************************************************************************************************************
+
+# --------------------------------------------------------------------------------------------------------------------------------------
+# Install NEO4J
+# --------------------------------------------------------------------------------------------------------------------------------------
+
+- name: 🛰️  START - INSTALL NEO4J
+  debug: 
+    msg="{{ lookup('pipe','date +%d.%m.%Y---%H:%M:%S') }}"
+
+
+- name: Log
+  shell: |
+    export MESSAGE="Installing NEO4J"
+    export currentDate=$(date +%Y-%m-%d_%H:%M)
+    echo "---------------------------------------------------------------------------------------------------------------------------------------------------" >> ../install_{{current_feature.kind}}.log
+    echo $currentDate" - "$MESSAGE  >> ../install_{{current_feature.kind}}.log
+  ignore_errors: true
+
+- name: 📣 OCP CONSOLE - Create Openshift NOTIFICATION
+  shell: |
+    cat <<EOF | oc apply -f -
+    apiVersion: console.openshift.io/v1
+    kind: ConsoleNotification
+    metadata:
+      name: ibm-concert-operate-notification-status
+    spec:
+      backgroundColor: '#ffd500'
+      color: '#000'
+      location: {{global_config.position_ocp_notifications | default("BannerTop")}}
+      text: 'Installing {{current_feature.kind}} - NEO4J Prerequisites'    
+    EOF
+  ignore_errors: true
+  args:
+    executable: /bin/bash
+  when: (global_config.create_ocp_notifications | default(true))|bool == true  
+
+
+- name: 🚀 NEO4J - Create NEO4J namespace
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "neo4j"
+    state: present
+  
+
+- name: 🚀 NEO4J - Install NEO4J 
+  shell: |
+    export USER_NAME=admin
+    export USER_PASSWORD={{ global_config.global_password }}
+
+
+    echo "    ***************************************************************************************************************************************************"
+    echo "     🚀 Installing Neo4j"
+    echo "    ***************************************************************************************************************************************************"
+    echo "    "	
+
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Initialize"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    neo4j_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+    neo4j_chart_version=2026.10.2
+    neo4j_chart_repo=https://helm.neo4j.com/neo4j
+    neo4j_license="eval"
+
+
+    echo "    "	
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Create Helm Config File"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    cat << EOF > /tmp/values.yaml
+    # Single-instance Enterprise evaluation; chart version is pinned in install.sh.
+    neo4j:
+      name: neo4j-demo
+      password: "{{ global_config.global_password }}"
+      edition: enterprise
+      acceptLicenseAgreement: "eval"
+      minimumClusterSize: 1
+      resources:
+        cpu: "2"
+        memory: "8Gi"
+
+    # Helm generates the initial password and stores it in neo4j-auth.
+    logInitialPassword: false
+    serviceAccountName: neo4j
+
+    volumes:
+      data:
+        mode: defaultStorageClass
+        defaultStorageClass:
+          accessModes: [ReadWriteOnce]
+          requests:
+            storage: 20Gi
+
+    # Use ClusterIP services and oc port-forward for this demo.
+    services:
+      neo4j:
+        enabled: false
+
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 7474
+      runAsGroup: 7474
+      fsGroup: 7474
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+
+    containerSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 7474
+      runAsGroup: 7474
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+
+    config:
+      server.memory.heap.initial_size: "2G"
+      server.memory.heap.max_size: "2G"
+      server.memory.pagecache.size: "2G"
+      server.bolt.tls_level: "DISABLED"
+    EOF
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    cat /tmp/values.yaml
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+    echo ""	
+    echo ""	
+
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Create prerequisite resources"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    echo "    ***************************************************************************************************************************************************"
+    echo "   🛠️   Rendering the pinned official chart before creating resources..."
+    helm template neo4j neo4j --repo "$neo4j_chart_repo" \
+      --version "$neo4j_chart_version" --namespace neo4j \
+      --values "/tmp/values.yaml" \
+      --set-string "neo4j.acceptLicenseAgreement=$neo4j_license" \
+      --set disableLookups=true >/dev/null
+    echo ""	
+
+    echo "***************************************************************************************************************************************************"
+    echo "   🛠️   Create Namespace neo4j"
+    if [[ -z "$(oc get namespace neo4j --ignore-not-found -o name)" ]]; then
+      oc create namespace neo4j
+    fi
+    echo ""	
+
+
+    echo "    "	
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Install Neo4j"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+      
+    helm install neo4j neo4j --repo "$neo4j_chart_repo" \
+      --version "$neo4j_chart_version" --namespace neo4j \
+      --values "/tmp/values.yaml" \
+      --set-string "neo4j.acceptLicenseAgreement=$neo4j_license" 
+      
+
+    oc -n neo4j get pods,pvc,svc
+    echo 'Installation completed. See README.md for access and verification.'
+
+
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Create OCP Accounts and Roles"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    oc adm policy add-scc-to-user nonroot-v2 -z "default" -n neo4j
+
+    cat <<EOF | oc apply -f -
+    ---
+    apiVersion: v1
+    kind: ServiceAccount
+    metadata:
+      name: neo4j
+      namespace: neo4j
+    ---
+    # Allow only this service account to use the existing nonroot-v2 SCC.
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: neo4j-use-nonroot-v2
+      namespace: neo4j
+    rules:
+      - apiGroups: [security.openshift.io]
+        resources: [securitycontextconstraints]
+        resourceNames: [nonroot-v2]
+        verbs: [use]
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: neo4j-use-nonroot-v2
+      namespace: neo4j
+    subjects:
+      - kind: ServiceAccount
+        name: neo4j
+        namespace: neo4j
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: neo4j-use-nonroot-v2
+    EOF
+
+
+
+
+
+
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Create Routes"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    cat <<EOF | oc apply -f -
+    ---
+    apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: neo4j
+      namespace: neo4j
+    spec:
+      to:
+        kind: Service
+        name: neo4j
+        weight: 100
+      port:
+        targetPort: tcp-http
+      tls:
+        termination: edge
+        insecureEdgeTerminationPolicy: Redirect
+      wildcardPolicy: None
+    ---
+    apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: neo4j-admin
+      namespace: neo4j
+    spec:
+      to:
+        kind: Service
+        name: neo4j-admin
+        weight: 100
+      port:
+        targetPort: tcp-http
+      tls:
+        termination: edge
+        insecureEdgeTerminationPolicy: Redirect
+      wildcardPolicy: None
+    EOF
+
+
+    echo ""	
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Neo4j Connection"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    export NEO4J_LOGIN=$(oc -n neo4j get secret neo4j-demo-auth -o jsonpath='{.data.NEO4J_AUTH}' | base64 --decode)
+    export NEO4J_ROUTE=$(oc get route -n neo4j neo4j -o jsonpath={.spec.host} )
+    export NEO4J_ADMIN_ROUTE=$(oc get route -n neo4j neo4j-admin -o jsonpath={.spec.host} )
+
+    echo "NEO4J_LOGIN:       $NEO4J_LOGIN"
+    echo "NEO4J_ROUTE:       https://$NEO4J_ROUTE"
+    echo "NEO4J_ADMIN_ROUTE: https://$NEO4J_ADMIN_ROUTE:443"
+
+
+
+
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo "     ✅ Create Concert Neo4j Secret"
+    echo "    ------------------------------------------------------------------------------------------------------------------------------"
+    echo ""	
+
+    export TEST=$(echo "{{ global_config.global_password }}"|base64)
+
+    cat <<EOF 
+    ---
+    kind: Secret
+    apiVersion: v1
+    metadata:
+      name: concert-neo4j-creds
+      namespace: ibm-concert
+    data:
+      NEO4J_DATABASE: bmVvNGo=
+      NEO4J_HOST: bmVvNGoubmVvNGouc3ZjLmNsdXN0ZXIubG9jYWw=
+      NEO4J_PASSWORD: $TEST
+      NEO4J_PORT: NzY4Nw==
+      NEO4J_TLS: ZmFsc2U=
+      NEO4J_USERNAME: bmVvNGo=
+    type: Opaque
+    EOF
+
+    fi
+
+
+  ignore_errors: true
+  register: output
+  args:
+    executable: /bin/bash
+
+- name: 🟣  OUTPUT
+  debug:
+    var: output.stdout_lines
+        
